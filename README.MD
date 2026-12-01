@@ -1,0 +1,1 @@
+Working on implementing a low level neural network in C. Brushing up my low level skills while also staying sharp with my ML fundamentals!
