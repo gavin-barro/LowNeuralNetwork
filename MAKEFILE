@@ -1,19 +1,57 @@
 CC      = gcc
-CFLAGS  = -std=c11 -Wall -Wextra -Werror -O2 -g -Iinclude
+CFLAGS  = -std=c11 -Wall -Wextra -Werror -Wno-unused-parameter -O2 -g -Iinclude
 LDFLAGS = -lm
 
-SRC     = src/matrix.c
-OBJ     = $(SRC:.c=.o)
+# Library source files and objects
+SRC = $(wildcard src/*.c)
+OBJ = $(SRC:.c=.o)
 
-.PHONY: all clean example
+# Automatically discover all test files recursively
+TEST_SRC = $(shell find tests -type f -name 'test_*.c')
+TEST_BIN = $(TEST_SRC:.c=)
+
+# Discover tests by phase
+TEST_PHASE_1 = $(filter tests/phase_1/%,$(TEST_BIN))
+TEST_PHASE_2 = $(filter tests/phase_2/%,$(TEST_BIN))
+
+.PHONY: all clean example test test-phase-1 test-phase-2
 
 all: example
 
+# Build example
 example: examples/example_basic.c $(OBJ)
-	$(CC) $(CFLAGS) -o example examples/example_basic.c $(OBJ) $(LDFLAGS)
+	$(CC) $(CFLAGS) -o $@ $< $(OBJ) $(LDFLAGS)
 
-src/%.o: src/%.c include/matrix.h
+# Compile library objects
+src/%.o: src/%.c $(wildcard include/*.h)
 	$(CC) $(CFLAGS) -c $< -o $@
 
+# Compile individual test executables
+tests/%: tests/%.c $(OBJ)
+	$(CC) $(CFLAGS) -o $@ $< $(OBJ) $(LDFLAGS)
+
+# Run all tests
+test: $(TEST_BIN)
+	@set -e; for t in $(TEST_BIN); do \
+		echo "Running $$t..."; \
+		./$$t; \
+	done
+
+# Run Phase 1 tests
+test-phase-1: $(TEST_PHASE_1)
+	@set -e; for t in $(TEST_PHASE_1); do \
+		echo "Running $$t..."; \
+		./$$t; \
+	done
+
+# Run Phase 2 tests
+test-phase-2: $(TEST_PHASE_2)
+	@set -e; for t in $(TEST_PHASE_2); do \
+		echo "Running $$t..."; \
+		./$$t; \
+	done
+
+# Remove generated files
 clean:
-	rm -f src/*.o example
+	rm -f $(OBJ) example $(TEST_BIN)
+	rm -rf $(addsuffix .dSYM,$(TEST_BIN)) example.dSYM

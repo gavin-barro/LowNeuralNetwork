@@ -1,1 +1,11 @@
+# Data
 data/
+
+# Object files
+*.o
+
+# Debug symbols
+*.dSYM/
+
+# Compiled executables
+test_matrix
