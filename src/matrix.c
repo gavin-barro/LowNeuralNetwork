@@ -4,6 +4,7 @@
 #include <math.h>
 #include <time.h>
 #include <stdint.h>
+#include <assert.h>
 
 // LIFECYCLE
 
@@ -135,11 +136,24 @@ void matrix_fill(Matrix *m, double val) {
  * Note: Call srand() once in your program before using this.
  */
 void matrix_random(Matrix *m, double min, double max) {
-    /* TODO */
+    if (max < min || !m) {
+        return;
+    }
+
+    size_t size = m->rows * m->cols;
+    for (size_t i = 0; i < size; i++) {
+        // "new number" = random number in the bounds
+        m->data[i] = min + (max - min) * ((double) rand() / RAND_MAX);
+    }
+
 }
 
 
 // ARITHMETIC (all return NEW matrices — caller must free) 
+
+
+// VISUAL: index = row * m->cols + col;
+// index = (elements in previous rows) + (position in current row);
 
 /*
  * matrix_add
@@ -150,8 +164,29 @@ void matrix_random(Matrix *m, double min, double max) {
  * Ownership: Caller must free the result.
  */
 Matrix *matrix_add(const Matrix *a, const Matrix *b) {
-    /* TODO */
-    return NULL;
+    // Input null check
+    if (!a || !b) {
+        return NULL;
+    }
+
+    // Shape check
+    if (a->rows != b->rows || a->cols != b->cols) {
+        return NULL;
+    }
+
+    // Allocation fail check
+    Matrix* result = matrix_create(a->rows, a->cols);
+    if (!result) {
+        return NULL;
+    }
+
+    // Loop: element wise addition
+    size_t size = a->cols * a->rows;
+    for (size_t i = 0; i < size; i++) {
+        result->data[i] = a->data[i] + b->data[i];
+    }
+
+    return result;
 }
 
 /*
@@ -162,8 +197,29 @@ Matrix *matrix_add(const Matrix *a, const Matrix *b) {
  * Ownership: Caller must free the result.
  */
 Matrix *matrix_subtract(const Matrix *a, const Matrix *b) {
-    /* TODO */
-    return NULL;
+    // Input null check
+    if (!a || !b) {
+        return NULL;
+    }
+
+    // Shape check
+    if (a->rows != b->rows || a->cols != b->cols) {
+        return NULL;
+    }
+
+    // Allocation fail check
+    Matrix* result = matrix_create(a->rows, a->cols);
+    if (!result) {
+        return NULL;
+    }
+
+    // Loop: element wise subtraction
+    size_t size = a->cols * a->rows;
+    for (size_t i = 0; i < size; i++) {
+        result->data[i] = a->data[i] - b->data[i];
+    }
+
+    return result;
 }
 
 /*
@@ -174,8 +230,24 @@ Matrix *matrix_subtract(const Matrix *a, const Matrix *b) {
  * Ownership: Caller must free the result.
  */
 Matrix *matrix_scale(const Matrix *m, double scalar) {
-    /* TODO */
-    return NULL;
+    // Input null check
+    if (!m) {
+        return NULL;
+    }
+
+    // Allocation fail check
+    Matrix* result = matrix_create(m->rows, m->cols);
+    if (!result) {
+        return NULL;
+    }
+
+    // Loop: element wise scalar multiplication
+    size_t size = m->cols * m->rows;
+    for (size_t i = 0; i < size; i++) {
+        result->data[i] = m->data[i] * scalar;
+    }
+
+    return result;
 }
 
 /*
@@ -187,8 +259,29 @@ Matrix *matrix_scale(const Matrix *m, double scalar) {
  * Ownership: Caller must free the result.
  */
 Matrix *matrix_hadamard(const Matrix *a, const Matrix *b) {
-    /* TODO */
-    return NULL;
+    // Input null check
+    if (!a || !b) {
+        return NULL;
+    }
+
+    // Shape check
+    if (a->rows != b->rows || a->cols != b->cols) {
+        return NULL;
+    }
+
+    // Allocation fail check
+    Matrix* result = matrix_create(a->rows, a->cols);
+    if (!result) {
+        return NULL;
+    }
+
+    // Loop: element wise hadamard
+    size_t size = a->cols * a->rows;
+    for (size_t i = 0; i < size; i++) {
+        result->data[i] = a->data[i] * b->data[i];
+    }
+
+    return result;
 }
 
 /*
