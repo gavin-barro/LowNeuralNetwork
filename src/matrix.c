@@ -3,6 +3,7 @@
 #include <string.h>
 #include <math.h>
 #include <time.h>
+#include <stdint.h>
 
 // LIFECYCLE
 
@@ -18,17 +19,29 @@ Matrix *matrix_create(size_t rows, size_t cols) {
     if (rows == 0 || cols == 0)
         return NULL;
 
+    // Prevent element count overflow
+    if (rows > SIZE_MAX / cols)
+        return NULL;
+
+    size_t count = rows * cols;
+
+    // Prevent allocation size overflow
+    if (count > SIZE_MAX / sizeof(double))
+        return NULL;
+
     Matrix *m = malloc(sizeof(Matrix));
     if (!m)
         return NULL;
 
     m->rows = rows;
     m->cols = cols;
-    m->data = calloc(rows * cols, sizeof(double));
+    m->data = calloc(count, sizeof(double));
+
     if (!m->data) {
         free(m);
         return NULL;
     }
+
     return m;
 }
 
@@ -53,8 +66,24 @@ void matrix_free(Matrix *m) {
  * Ownership: Caller must free the returned Matrix.
  */
 Matrix *matrix_copy(const Matrix *src) {
-    /* TODO */
-    return NULL;
+    if (!src) {
+        return NULL;
+    }
+
+    Matrix* copy = matrix_create(src->rows, src->cols);
+
+    if (!copy) {
+        return NULL;
+    }
+
+    // Loop through every element
+    //      Copy the source element into the new matrix
+    size_t size = src->cols * src->rows;
+    for (size_t i = 0; i < size; i++) {
+        copy->data[i] = src->data[i];
+    }
+
+    return copy;
 }
 
 
