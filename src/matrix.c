@@ -295,8 +295,31 @@ Matrix *matrix_hadamard(const Matrix *a, const Matrix *b) {
  * Ownership: Caller must free the result.
  */
 Matrix *matrix_multiply(const Matrix *a, const Matrix *b) {
-    /* TODO */
-    return NULL;
+    if (!a || !b || a->cols != b->rows) {
+        return NULL;
+    }
+
+    Matrix* result = matrix_create(a->rows, b->cols);
+    if (!result) {
+        return NULL;
+    }  // Allocation error
+
+    size_t row_size;
+    size_t col_size;
+    size_t sum;
+    for (size_t i = 0; i < row_size; i++) {
+        for (size_t j = 0; j < col_size; j++) {
+            sum = 0;
+            // For each shared dimension k:
+            // TODO
+
+        }
+
+
+    }
+
+
+    return result;
 }
 
 /*
@@ -344,8 +367,13 @@ void matrix_print(const Matrix *m) {
  *          (NULL matrix, can't open file, write error, etc.).
  */
 int matrix_save(const Matrix *m, const char *path) {
-    /* TODO */
-    return -1;
+    if (!m) {
+        return EXIT_FAILURE;
+    }
+
+
+    
+    return EXIT_SUCCESS;
 }
 
 /*
